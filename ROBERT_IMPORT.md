@@ -3,7 +3,9 @@
 > Diese Datei ist das Gedächtnis für Claude beim Transkribieren von Roberts handgeschriebenen
 > Spielabenden in das Dokorama-Import-JSON-Format.
 > Sie wird zu Beginn jedes Import-Chats gelesen und nach jedem Abend aktualisiert.
-> Letzte Aktualisierung: 29. Juni 2026 – zehnter Abend (7.1.2026, 15 Spiele/3 Runden, 4 Spieler:innen
+> Letzte Aktualisierung: 21. Dezember 2026 – elfter Abend (21.1.2026, 17 Spiele/4 Runden, So/Da/Ja/Ro, seats 1–4, bei Dani) erstmals DIREKT VOM FOTO des Büchleins gelesen (ohne Excel-Zwischenschritt). Endstand So 10 / Da −18 / Ja −2 / Ro 10, alle Checks sauber, per Supabase-SQL importiert (`import_260121.json`). Neue Learnings: Spaltenkopf „Ru" = Ro; letzte Zeile 3↔8 (Da −13→−18, nur so Nullsumme); ein „C" in der Sp-Spalte kann wie ein Schnörkel der Zahl aussehen (R1S4 übersehen, Jan korrigierte); Wert 1 + C ohne SP = gespaltener Arsch (Range 120–120); bei unklärbarer Feigheit (niemand erinnert sich) wie geschrieben als Feigheit erfassen, keine Absage erfinden. Details in Abschnitt 8/9.
+>
+> Vorherige Aktualisierung: 29. Juni 2026 – zehnter Abend (7.1.2026, 15 Spiele/3 Runden, 4 Spieler:innen
 > Ja/Ka/So/Da, seats 1–4) vollständig abgeschlossen, JSON erstellt (`dokorama_import_2026-01-07.json`).
 > Endstand Ja 35 / Ka 7 / So −3 / Da −39 (Summe 0), alle drei Checks (A Endstand, B Spielwert,
 > C Feigheit) sauber, zusätzlich JSON→Endstand als vierter Gegencheck. Wichtigste neue Learnings dieses
@@ -971,6 +973,13 @@ Keine offenen Punkte mehr – Abend vollständig.
 
 | Beobachtung | Gelernt am |
 |-------------|------------|
+| Direkt vom Foto lesen klappt gut, wenn konsequent spaltenweise gelesen und per Skript Zeile für Zeile Nullsumme + Delta=Sp geprüft wird – 17 Spiele, nur ein Ziffern-Verleser | 21.1.2026 |
+| Spaltenkopf „Ru" = Ro (Robert) – Roberts o kann wie u aussehen | 21.1.2026 |
+| 3↔8 in der letzten Zeile (Da −13 war −18): letzte Zeile hat keinen Folge-Anker, Nullsumme der Zeile + Sp-Wert erzwingen die Zahl – Endstand ändert sich damit | 21.1.2026 |
+| „C" in der Sp-Spalte kann mit der Zahl zu einem Schnörkel verschmelzen (R1S4 „2C" als „2" gelesen) – Sp-Spalte gezielt auf angehängtes C prüfen, bevor Re-Default greift | 21.1.2026 |
+| Wert 1 + C in Sp + kein Sonderpunkt = gespaltener Arsch (Kontra nur GgdA). augen_re_min = augen_re_max = 120 | 21.1.2026 |
+| Feigheit ohne Klärungsmöglichkeit (Robert/Jan erinnern nichts): wie geschrieben erfassen (ungesagte Schwellen, Feigheit als Notiz), KEINE Absage erfinden – auch wenn eine Absage-Variante „plausibler" wäre (R2S2 K60, R2S5 K30) | 21.1.2026 |
+| Import: `import_session.mjs` setzt venue immer null und das Device-Shell hat kein Netz zu Supabase → Import per Supabase-SQL (ein DO-Block = alles-oder-nichts) mit venue_id; danach Endstand per Abfrage gegenprüfen | 21.1.2026 |
 | Reiter-Tippfehler in der JAHRESZAHL möglich (220107 = 07.01.2022 gemeint war 260107 = 07.01.2026); wenn Tag+Monat stimmen, nur Jahr abweicht und alle anderen Reiter aus dem mündlich genannten Jahr sind → Robert-Jahres-Tippfehler, mündliches Jahr nehmen (mit Jan bestätigen). NICHT blind den Reiter nehmen | 7.1.2026 |
 | Führende Ziffer 2↔3 verlesbar (21↔31); gegengleicher Nullsummen-Bruch −10/+10 über zwei Zeilen, Anker-Methode erzwingt den wahren Wert, Endstand unberührt | 7.1.2026 |
 | „Ungerader Wert + Verdopplung" kann auch ein ZUVIEL gelesener Sonderpunkt sein (Robert schrieb ein Karlchen, das es nicht gab), nicht nur ein fehlender Doppelkopf – beide Richtungen prüfen, nachfragen statt SP zu erfinden | 7.1.2026 |
@@ -1047,6 +1056,7 @@ Keine offenen Punkte mehr – Abend vollständig.
 | Datum | Spieler | Spiele | Runden | Offene Fragen | Status |
 |-------|---------|--------|--------|---------------|--------|
 | 7.1.2026 | Ja, Ka, So, Da | 15 | 3 (R1: 4 Sp. · R2: 6 Sp. inkl. So-Bubensolo + Ja-Bubensolo · R3: 5 Sp. inkl. Ka-Bubensolo) | keine | ✓ Komplett – aus Excel `Roberts_Block2Excel.xlsx` (Reiter `220107` = Robert-Jahres-Tippfehler, korrekt 07.01.2026, von Jan bestätigt). Endstand Ja 35 / Ka 7 / So −3 / Da −39 = Büchlein, alle drei Checks (A/B/C) + JSON→Endstand-Gegencheck sauber. JSON erstellt (`dokorama_import_2026-01-07.json`). 1 eigenmächtige Lese-Korrektur (R3S3 Jan 21→31, führende Ziffer 2↔3; gegengleiches −10/+10-Paar, Anker-Methode, Endstand unberührt). 3 Jan-Korrekturen: R1S2 Sophias „K"(Karlchen) gestrichen (existierte nicht → Wert 9 = (Gew+K90g+K90a+K60g=4)×2 +Fuchs, kein Doppelkopf nötig); R2S1 Jan-Re ergänzt (löste Feigheitsverdacht: (Gew+K90)×2 −Karlchen = 3); R1S3 Kontra-Sieg (C von Robert vergessen) bestätigt (Gew+GgdA+K90+K60=4 +DK+Fuchs = 6). 2 Feigheits-Notizen (R1S3, R3S5: K60 ohne Ansage; Werte korrekt, Jan bestätigte „keine Ansage" für R3S5) |
+| 21.1.2026 | So, Da, Ja, Ro | 17 | 4 (R1: 4 Sp. · R2: 5 Sp. inkl. Ro-Fleischlos · R3: 4 Sp. · R4: 4 Sp.) | keine | ✓ Komplett – direkt vom Foto gelesen, Ort Bei Dani (Jan). Endstand So 10 / Da −18 / Ja −2 / Ro 10, alle Checks (A/B/C) sauber. JSON `import_260121.json`, per Supabase-SQL in die DB importiert. 1 eigenmächtige Lese-Korrektur (letzte Zeile Da −13→−18, 3↔8). Jan-Entscheidungen: R1S4 Kontra (C in Sp), R2S1 gespaltener Arsch, R4S2 Re-Default, R4S1 Ro K+/Da K−. 2 Feigheiten als Notiz (R2S2 Re Da+Ro K60 ohne Ansage; R2S5 Ja-Re K30) |
 | 29.4.2026 | Ja, Jö, Ka, Ro | 18 | 4 (inkl. 2 Solos in R3, 1 Null-Spiel in R4) | keine | ✓ Komplett |
 | 3.6.2026 | Ka, Ja, Ro, Da | 13 | 3 (inkl. 1 Bubensolo in R1, 1 Null-Spiel in R3) | R3/S2: Re/Kontra bei Robert verifizieren | ⏳ Inhaltlich verifiziert (beide Abschluss-Checks ok), 1 Robert-Rückfrage offen; JSON wartet auf Roberts Antwort |
 | 10.6.2026 | Ja, Ro, Ka, So, Da (**5 Spieler:innen**) | 23 | 4 (R1: 6 Sp. inkl. Ja-Damensolo · R2: 5 Sp. · R3: 6 Sp. inkl. Ro-Damensolo + Hochzeit · R4: 6 Sp. inkl. Ja-Fleischlos-Solo + Hochzeit) | keine | ✓ Komplett – JSON erstellt (`dokorama_import_2026-06-10.json`), inkl. zwei korrigierter Robert-Schreibfehler (R1·S3 Personentausch, R4·S1 Wert 3→6) |
