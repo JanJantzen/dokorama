@@ -212,6 +212,7 @@ immun).
 | **L7** | Bester/schlechtester Wert | Spiel, Runde, Partie | — | alle | nein | voll |
 | **L8** | Streuung/Konstanz (Box-Plot) | Spiel, Runde, Partie | — | alle | ja | voll |
 | **L9** | Deutlichkeit der Siege | primär Spiel, auf Runde/Partie aggregierbar | Verteilung in % | alle | ja | voll |
+| **L10** | Augen-Schnitt („Pure Points") | Spiel | — (Schnitt je Spiel) | alle | ja | **P2: nur genaue Augen** (App, ab 17.6.2026) |
 
 *Heimat der absoluten „Anzahl Siege/Erster/…": bei L1–L4 (Leistung) – Absolutzahl UND Quote wohnen
 hier. (Nicht bei Ausdauer – das war ein Erbfehler der alten 2024-Tabelle.)*
@@ -240,6 +241,8 @@ L1–L4.*
 | **R3** | Ansage-Bilanz (deskriptiv, netto Punkte) | — | pro 4R (+ absolut) | alle | ja | voll |
 | **R4** | Mut-Ertrag (theoretisch/modellhaft) | — | pro 4R (+ absolut) | alle | ja | voll *(Modellwert, keine Tatsache – s. Block 3; ⚙️ rechnerisch teuer)* |
 | **R5** | Überreizt-Quote (total + je Absage-Stufe) | — | — (Quote) | alle | ja | voll *(genügt die Augen-Stufe/Range, keine exakte Punktzahl nötig)* |
+| **R6** | Verschenkte Punkte (nur Gewinnerseite) | — | pro 4R (+ absolut) | alle | ja | voll *(Modellwert)* |
+| **R7** | Feigheit (Anzahl Spiele) | — | absolut | alle | nein | voll |
 
 *Die Zwillinge von R4 (Partner-Glück/Gegner-Pech: „was haben MIR die Ansagen ANDERER gebracht") wohnen
 NICHT hier, sondern als T3a/T3b im Teamplay-Sammelabschnitt – gleiche Mechanik, andere Perspektive.*
@@ -303,6 +306,7 @@ ergibt sich direkt).*
 | **S2** | Solo-Quote (Erfolg) | — | — (Quote) | alle | ja | voll |
 | **S3** | Aufschlüsselung nach Typ: Häufigkeit + Quote je Typ (Fleischlos / Buben / Damen / Farb / Still / Solo Hochzeit). Farb-Solo = ein konsolidierter Typ; darunter Drilldown auf einzelne Farben (Kreuz/Pik/Herz/Karo), erst ab Vollerfassung (P2) | — | pro 4R (+ absolut) bei Häufigkeit, Quote bei Erfolg | alle | ja | voll, **Farb-Drilldown P2** |
 | **S4** | Solo-Punkteertrag: Saldo + Box-Plot-Verteilung (bestes/schlechtestes Solo, Streuung) | — | pro 4R (+ absolut) | alle | ja | voll |
+| **S5** | Augen-Schnitt im Solo (Solist:in und Gegenseite getrennt) | Spiel | — (Schnitt je Spiel) | alle | ja | **P2: nur genaue Augen** |
 
 *Kein eigener S-Eintrag für: Lieblings-Solo (Darreichung von S3 → Spieler-Steckbrief „Spielstil"),
 Mut-vs-Können-Matrix (Visualisierung S1 × S2 → Nerd-Modus im Ranglisten-Block + Quadrant im
@@ -408,6 +412,11 @@ Voll datenverfügbar auch im Import (Absage-Erreicht ist exakt, hängt nicht an 
 selbsterklärend und ausreißer-robust. Genaue Darstellung (Quartile vs. „typische Schwankung" vs.
 Standardabweichung im Nerd-Modus) bei Implementierung final. Standardabweichung höchstens versteckt.
 Kleine Stichproben → P6 beachten (Kerze sonst bedeutungslos).
+
+**Augen-Schnitt (L10, „Pure Points")** – wie viele Augen holt meine Partei im Schnitt pro Spiel?
+Messlatte ist 120. Gezählt werden **nur Normalspiele inklusive Hochzeit und Armut**; alle Soli
+(auch Stilles Solo und Solo Hochzeit) bleiben außen vor. Nur Spiele mit **genauen Augen**
+(`augen_re`), keine Ranges aus importierten Abenden. Aussetzen zählt nicht mit.
 
 ### Ausgelagert / verschoben
 - **Team-Chemie** („mit wem gewinne ich am meisten") → Teamplay (eigener Abschnitt am Ende des
@@ -591,6 +600,19 @@ Damit auch aus abgeschriebenen Range-Daten voll ableitbar, sobald Absage + errei
 sind. Nur ein seltener Grenzfall (Ergebnis exakt auf der Schwelle) wäre mehrdeutig. KEINE reine
 Zukunfts-Kennzahl.
 
+### R6 — Verschenkte Punkte
+Gegenstück zum Mut-Ertrag (R4): Was hätte die **Gewinnerpartei** zusätzlich bekommen, wenn sie ihr
+eigenes Re/Kontra und alle tatsächlich erreichten Absagen angesagt hätte? Differenz zum realen
+Spielwert. Nur die Gewinnerseite. **Modellwert** (mit Ansagen wäre das Spiel evtl. anders gelaufen) –
+so kennzeichnen.
+
+### R7 — Feigheit
+Die Prüfregel aus ROBERT_IMPORT.md (Check C) wird auch Statistik: Anzahl der Spiele, die **mindestens
+drei Stufen** deutlicher gewonnen als angesagt wurden. Stufen: Gewonnen (0), K90 (1), K60 (2),
+K30 (3), Schwarz (4). Re/Kontra ohne Absage = angesagt Stufe 0, gar nichts angesagt = −1. Die
+erreichte Stufe ergibt sich aus den Augen der Gewinnerpartei; der Solo-Punkt ist keine Stufe. Zählt
+**für beide Partner der Gewinnerpartei**, weil Ansagen und erreichte Stufen der Partei gehören.
+
 ### Darreichung dieses Blocks
 - **Risiko-Tiefe / „durchschnittliche Reizhöhe"** — wie hoch reize ich im Schnitt (Zocker vs.
   Sicherheitsspieler). Überschneidet sich mit der Häufigkeitsverteilung über die Stufen (R1) – eine
@@ -643,6 +665,10 @@ aber erst **ab Vollerfassung (P2)** verfügbar, weil die Farbe in alten Importen
 Solos haben dreifachen Hebel. **Saldo** (netto Punkte aus allen Solos, „lohnen sich meine
 Alleingänge") **+ Box-Plot-Verteilung** (bestes/schlechtestes Solo, Streuung – gleiche Logik wie
 Block-1-Streuung L8, wiederverwendet). Solo-Pendant zum Mut-Ertrag (R4).
+
+### S5 — Augen-Schnitt im Solo
+Solo-Pendant zu L10: durchschnittliche Augen in Solospielen, **getrennt** nach „ich bin Solist:in"
+und „ich spiele gegen das Solo". Nur genaue Augen.
 
 ### → Darreichung (Schritt 3)
 Die folgenden Ideen sind keine eigenen Kennzahlen, sondern Darstellungsformen vorhandener S-Werte.
@@ -1405,7 +1431,10 @@ Optimierung (DB-Views, Indizes), kein Teil dieses Dokuments.
 ### Tier 2 — direkt danach
 - Personen-Verzeichnis + Spieler-Steckbrief (Konvergenzpunkt von allem, macht Ranglisten erst richtig
   nutzbar)
+- Augen-Schnitt (L10) als kleine Ergänzung im Leistungs-Block, vor dem Risiko-Block
 - Restliche Ranglisten-Blöcke: Risiko, Solo, Sonderspiele, Sonderpunkte
+- **Team-Chemie (T1)**, aus Tier 4 vorgezogen: direkt nach dem Sonderpunkte-Block
+- Extras (Füchse, Karlchen, Doppelköpfe) bleiben **einzeln**, keine Summe darüber
 - **Partie-Steckbrief-Kern** (Verlaufskurve inkl. Endstand, bester/schlechtester Einzelspielwert,
   Streak des Abends, Solo-/Sonderpunkte-Anzahl mit Benchmark, HOF/KUR-Ereignisse des Abends) – hoher
   Gameflow-Wert direkt nach Partie-Abschluss, günstig zu bauen (reines Filtern bereits vorhandener
@@ -1420,7 +1449,7 @@ Optimierung (DB-Views, Indizes), kein Teil dieses Dokuments.
   Hall of Fame statt ernster Leistungsmessung – daher hier statt bei Tier 2 einsortiert)
 
 ### Tier 4 — deutlich später
-- Teamplay komplett (T1, T2, T3a, T3b, T4, T5, T6) – T3a/T3b zusätzlich mit eigenem Low-Priority-
+- Übriges Teamplay (T2, T3a, T3b, T4, T5, T6; T1 ist nach Tier 2 vorgezogen) – T3a/T3b zusätzlich mit eigenem Low-Priority-
   Vermerk aus Schritt 1/3 (dünnste Story der ganzen Kategorie)
 - Partie-Steckbrief „Neue Rekorde/Ranking-Veränderungen"-Feature – rechnerisch teuer
   (Vorher-Nachher-Vergleich über alle rankbaren Kennzahlen), unscharf bei historischem Import

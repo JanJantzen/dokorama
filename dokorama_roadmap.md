@@ -53,9 +53,9 @@ Das große Wertversprechen des ganzen Projekts – der ursprüngliche Grund, war
 Die Reihenfolge folgt den vier Tiers aus STATISTIK_KONZEPT.md (Schritt 4). Leitprinzip: **Die Navigation wächst mit dem tatsächlich Fertigen – kein „Coming Soon" für Ungebautes.** Ob die Werte live aus den Rohdaten oder aus einer aggregierten Tabelle berechnet werden, ist eine spätere Backend-/Performance-Frage, keine Konzeptfrage (bei dieser Gruppengröße reicht Live-Berechnung mit hoher Wahrscheinlichkeit).
 
 1. **Tier 1 – sofort:** Gesamtscore-Startbildschirm und die Ranglisten-Basis (Blöcke Leistung + Ausdauer). Dazu die Infrastruktur, die ab hier zwingend stehen muss: der P6-Mindest-Stichprobe-Filter (schon für Siegquoten nötig), der Zeitraum-Filter (Total / Kalenderjahr) und der Nerd-Modus-Schalter (schon für die Streuungs-Kennzahl L8 nötig).
-2. **Tier 2 – direkt danach:** Personen-Verzeichnis + Spieler-Steckbrief (der Konvergenzpunkt, der die Ranglisten erst richtig nutzbar macht); die restlichen Ranglisten-Blöcke (Risiko, Solo, Sonderspiele, Sonderpunkte); der Partie-Steckbrief-Kern (Verlaufskurve inkl. Endstand, bester/schlechtester Einzelspielwert, Streak des Abends, Solo-/Sonderpunkte-Zahlen mit Benchmark, HOF/KUR-Ereignisse des Abends – hoher Gameflow-Wert direkt nach Partie-Abschluss, günstig zu bauen, weil reines Filtern vorhandener Daten). Neue Infrastruktur: der Personen-Filter (Achse 5).
+2. **Tier 2 – direkt danach** (seit 28.12.2026 inkl. Augen-Schnitt und vorgezogener Team-Chemie): Personen-Verzeichnis + Spieler-Steckbrief (der Konvergenzpunkt, der die Ranglisten erst richtig nutzbar macht); die restlichen Ranglisten-Blöcke (Risiko, Solo, Sonderspiele, Sonderpunkte); der Partie-Steckbrief-Kern (Verlaufskurve inkl. Endstand, bester/schlechtester Einzelspielwert, Streak des Abends, Solo-/Sonderpunkte-Zahlen mit Benchmark, HOF/KUR-Ereignisse des Abends – hoher Gameflow-Wert direkt nach Partie-Abschluss, günstig zu bauen, weil reines Filtern vorhandener Daten). Neue Infrastruktur: der Personen-Filter (Achse 5).
 3. **Tier 3 – später:** Orte + Ort-Steckbrief; Hall of Fame (**→ Steckbrief:** speist Abschnitt F des Spieler-Steckbriefs, Phase 10.2); Kuriositätenkabinett (strukturell ein Ranglisten-Block, aber mit Vitrinen-/Fun-Charakter statt ernster Leistungsmessung).
-4. **Tier 4 – deutlich später:** das komplette Teamplay (Team-Chemie, Übermut, Partner-Glück/Gegner-Pech, Karlchen-/Fuchs-Battle, Gegner-Bilanz; **→ Steckbrief:** speist Abschnitt E des Spieler-Steckbriefs, Phase 10.2) sowie das rechnerisch teure Partie-Steckbrief-Feature „Neue Rekorde/Ranking-Veränderungen durch diese Partie".
+4. **Tier 4 – deutlich später:** das übrige Teamplay ohne Team-Chemie (Übermut, Partner-Glück/Gegner-Pech, Karlchen-/Fuchs-Battle, Gegner-Bilanz; **→ Steckbrief:** speist Abschnitt E des Spieler-Steckbriefs, Phase 10.2) sowie das rechnerisch teure Partie-Steckbrief-Feature „Neue Rekorde/Ranking-Veränderungen durch diese Partie".
 
 ### Tier 1 – Bauplan (abgeschlossen; 7.1-Rest → Tier 2)
 
@@ -136,16 +136,22 @@ Die Reihenfolge folgt den vier Tiers aus STATISTIK_KONZEPT.md (Schritt 4). Leitp
   - [x] 10.3b **Vollliste einer einzelnen Kennzahl** (+ Eingang aus dem Steckbrief). — *erledigt & abgenommen 12.11.2026.* Jede Kennzahl-Zeile im Steckbrief ist tippbar und führt auf die Rangliste des **ganzen Feldes** für genau diese Kennzahl – die naheliegende Frage nach einem „#3" ist ja „wie knapp ist es?" (Jans Formulierung beim Testen). `buildMetricList(data, metricId)` in `StatsPage.jsx` teilt sich die `extract()`-Funktion mit `buildProfile`, Steckbrief und Vollliste können also nicht auseinanderlaufen; neue Kennzahlen in `PROFILE_METRICS` (Phase 11–14) bekommen ihre Vollliste **automatisch** mit. Zwei neue Props in `StatsRankingList`: `highlightId` (die Person, aus deren Steckbrief man kam, ist in der Liste hervorgehoben) und `useEntryRank` (zeigt den echten Rang aus `rankMap` – Gleichstand = gleicher Rang, danach Lücke – statt der Zeilennummer; sonst stünde „#3" im Steckbrief neben „4." in der Liste, und bei Zählkennzahlen wie Partien/Siege ist Gleichstand der Normalfall). Datenbasis wie der Steckbrief: Zeitraum ja, Personen-Filter nein (sonst wäre die Platzierung nicht die aus dem Steckbrief) – der Personen-Filter ist auf dieser Seite deshalb ausgeblendet.
   - **Rest des alten 7.1 (Kennzahl-Kacheln) → Phase 15.** Die beiden Klickziele, für die die Kacheln gedacht waren, existieren mit 10.3a/10.3b bereits. Übrig ist nur die Frage der Darreichung – und die lässt sich sinnvoll erst beantworten, wenn die kennzahlreichen Blöcke stehen. Deshalb ans Ende des Tier-2-Bauplans verschoben (Phase 15).
 
-**Phase 11 – Risiko-Block (R1–R5)**
+**Phase 10.4 – Augen-Schnitt (L10, „Pure Points")** — *als Nächstes (28.12.2026)*
+> Kleine Ergänzung im Leistungs-Block. **→ Steckbrief:** in die C-Registry aufnehmen.
+- [ ] 10.4 Ø Augen je Spiel, Messlatte 120; nur Normalspiele inkl. Hochzeit und Armut, keine Soli; nur genaue Augen (`augen_re`).
+
+**Phase 11 – Risiko-Block (R1–R7)**
 > Gleiches Bau-Pattern wie Leistung/Ausdauer. **→ Steckbrief:** neue Kennzahlen in die Steckbrief-C-Registry (Phase 10.2) aufnehmen; speist zusätzlich Abschnitt D (Reizhöhe/„Spielstil", aus R1).
 - [ ] 11.1 R1 Ansage-Pyramide (Häufigkeit + Erfolgsquote, Grundansage + Absagen K90/K60/K30/Schwarz, je Re/Kontra/Solo, Drilldown-Ebenen), R2 Re- vs. Kontra-Profil.
 - [ ] 11.2 R3 Ansage-Bilanz (deskriptiv, netto Punkte), R5 Überreizt-Quote (total + je Absage-Stufe).
 - [ ] 11.3 R4 Mut-Ertrag (theoretisch/modellhaft; ⚙️ rechnerisch teuer – realer Ertrag minus Ertrag derselben Spiele ohne meine Ansagen).
+- [ ] 11.4 direkt danach: R6 Verschenkte Punkte (nur Gewinnerseite, Modellwert; Zurechnung je Person vor dem Bau klären), R7 Feigheit (Anzahl Spiele ≥ 3 Stufen, zählt für beide Partner).
 
-**Phase 12 – Solo-Block (S1–S4)**
+**Phase 12 – Solo-Block (S1–S5)**
 > **→ Steckbrief:** neue Kennzahlen in die Steckbrief-C-Registry (Phase 10.2) aufnehmen; speist zusätzlich Abschnitt D (Lieblings-Solo, Mut-vs-Können-Quadrant).
 - [ ] 12.1 S1 Solo-Häufigkeit, S2 Solo-Quote (Erfolg).
 - [ ] 12.2 S3 Aufschlüsselung nach Typ (Häufigkeit + Quote je Typ; Farb-Solo konsolidiert, Farb-Drilldown P2), S4 Solo-Punkteertrag (Saldo + Box-Plot – `BoxPlot` wiederverwenden).
+- [ ] 12.3 S5 Augen-Schnitt im Solo (Solist:in und Gegenseite getrennt, nur genaue Augen).
 
 **Phase 13 – Sonderspiele-Block (H1–H2, AM1–AM2)**
 > **→ Steckbrief:** neue Kennzahlen in die Steckbrief-C-Registry (Phase 10.2) aufnehmen.
@@ -155,6 +161,10 @@ Die Reihenfolge folgt den vier Tiers aus STATISTIK_KONZEPT.md (Schritt 4). Leitp
 > **→ Steckbrief:** neue Kennzahlen in die Steckbrief-C-Registry (Phase 10.2) aufnehmen.
 - [ ] 14.1 Karlchen: K1 gemacht, K2 gefangen, K3 verloren (P2), K4 Erfolgsbilanz, K5 Jagdbilanz, K6 Doppel-Karlchen (Trophäe).
 - [ ] 14.2 Doppelkopf: DK1 Häufigkeit, DK2 Vitrinen-Doppelköpfe (2er/3er/4er). Fuchs: F1 gefangen, F2 verloren, F3 Jagdbilanz, F4 Vitrinen-Füchse (alle Fuchs-Kennzahlen P2 – 2024 nicht erfasst).
+
+**Phase 14b – Team-Chemie (T1)** — *aus Tier 4 vorgezogen (28.12.2026)*
+> **→ Steckbrief:** speist Abschnitt E.
+- [ ] 14b.1 Siegquote je Zweier-Paarung („welche Kombi performt am besten"), Details in STATISTIK_KONZEPT.md (T1).
 
 **Phase 15 – Darreichung der Rubrik-Seiten: Kachel-Raster oder nicht? (Rest des alten 7.1)**
 > **Bewusst ans Ende gestellt** (Entscheidung 12.11.2026). Die Kennzahl-Kacheln waren ursprünglich als Navi-Ebene 2 geplant: je Kennzahl eine Kompakt-Kachel mit Top 3 und zwei Klickzielen – Kachel → Vollliste, Top-3-Name → Steckbrief. **Beide Klickziele existieren seit 10.3a/10.3b bereits**, der Nutzen ist also schon geholt. Offen ist nur die Darreichung: die Rubrik-Seiten von gestapelten Volllisten mit „Alle anzeigen" auf ein Kachel-Raster umbauen. Das wäre ein Umbau bereits abgenommener UI – und jetzt gar nicht sinnvoll entscheidbar, weil Leistung und Ausdauer mit ihren wenigen Kennzahlen gestapelt gut funktionieren. Die Frage stellt sich erst, wenn Risiko, Solo, Sonderspiele und Sonderpunkte dazukommen und eine Rubrik-Seite zehn Kennzahlen tragen muss. Deshalb hier, hinter Phase 11–14.
@@ -246,7 +256,7 @@ Angedachtes Tarif-Modell:
 > Dies ist die **einzige** blockübergreifende Priorisierung in diesem Dokument – bewusst kurz gehalten auf die nächsten Brocken, statt alle Punkte aller Blöcke in eine Gesamtreihenfolge zu pressen (die sich ohnehin laufend ändert). Reihenfolge:
 
 1. **Block C – Statistiken bauen (Tier 2).**
-   Der eigentliche Wert des Projekts und der Grund, warum Dokorama existiert. **Tier 1 ist abgeschlossen** (Gesamtscore-Startbildschirm, Ranglisten Leistung + Ausdauer, P6-/Zeitraum-/Nerd-Modus-Infrastruktur). **Tier 2 ist bis Phase 10.3b gebaut** (Detail-Bauplan Phase 8–14 oben): Partie-Steckbrief, Personen-Filter, Personen-Verzeichnis, Spieler-Steckbrief-Gerüst, Namens-Absprünge + Routen-Navigation und die Einzel-Kennzahl-Vollliste stehen. **Als Nächstes:** die restlichen Ranglisten-Blöcke Risiko (11), Solo (12), Sonderspiele (13), Sonderpunkte (14), die den Spieler-Steckbrief und – seit 10.3b automatisch – auch die Volllisten nach und nach anreichern. Danach Phase 15: die Darreichungs-Frage der Rubrik-Seiten (Kachel-Raster ja/nein), die sich sinnvoll erst mit diesen Blöcken beantworten lässt.
+   Der eigentliche Wert des Projekts und der Grund, warum Dokorama existiert. **Tier 1 ist abgeschlossen** (Gesamtscore-Startbildschirm, Ranglisten Leistung + Ausdauer, P6-/Zeitraum-/Nerd-Modus-Infrastruktur). **Tier 2 ist bis Phase 10.3b gebaut** (Detail-Bauplan Phase 8–14 oben): Partie-Steckbrief, Personen-Filter, Personen-Verzeichnis, Spieler-Steckbrief-Gerüst, Namens-Absprünge + Routen-Navigation und die Einzel-Kennzahl-Vollliste stehen. **Als Nächstes:** der Augen-Schnitt (10.4), dann die restlichen Ranglisten-Blöcke Risiko (11), Solo (12), Sonderspiele (13), Sonderpunkte (14) und die Team-Chemie (14b), die den Spieler-Steckbrief und – seit 10.3b automatisch – auch die Volllisten nach und nach anreichern. Danach Phase 15: die Darreichungs-Frage der Rubrik-Seiten (Kachel-Raster ja/nein), die sich sinnvoll erst mit diesen Blöcken beantworten lässt.
 
 2. **Block D, Punkt 1 – 2026er Import.**
    Läuft bereits parallel und wird weitergeführt (Foto-/JSON-Workflow, ROBERT_IMPORT.md). Stand 29.06.2026: alle 12 Spielabende 2026 (Januar–Juni) importiert, DB ist aktuell.
