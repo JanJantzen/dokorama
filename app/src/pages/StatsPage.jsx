@@ -26,6 +26,7 @@ import {
   winLossStreaks,
   placementStreaks,
   clarityStats,
+  eyeAverageStats,
   spreadStats,
   attendanceTimeline,
   dealingStats,
@@ -667,6 +668,42 @@ function buildClarity(data) {
   })
 }
 
+// L10 Augen-Schnitt („Pure Points"): Ø Augen der eigenen Partei je Spiel, nur
+// Normalspiele (inkl. Hochzeit/Armut) mit genauen Augen – Details in
+// eyeAverageStats (lib/stats.js). Zwei Spalten: der Schnitt (Default-Sortierung)
+// und die Anzahl Spiele, auf der er beruht (der Ehrlichkeits-Anker).
+// P6: ein Durchschnitt → bei < 8 Spielen gedämpft und ans Ende.
+function buildAugenSchnitt(data) {
+  const { perPlayer } = eyeAverageStats(data)
+  return [...perPlayer.entries()].map(([id, a]) => {
+    const p = data.players.get(id)
+    return {
+      id,
+      name:      p?.name ?? '?',
+      avatarUrl: p?.avatarUrl ?? null,
+      values: {
+        avgEyes: a.n > 0 ? a.sum / a.n : null,
+        spiele:  a.n,
+      },
+      weak: { avgEyes: isWeakSample(a.n) },
+    }
+  })
+}
+
+const AUGEN_COLUMNS = [
+  // Farbe an der Messlatte 120: grün ab 120, rot darunter.
+  { key: 'avgEyes', label: 'Ø Augen', format: fmtDec1, tone: 'pivot', pivot: 120 },
+  { key: 'spiele',  label: 'Spiele',  format: fmtCount, tone: 'plain' },
+]
+
+// P2-Hinweis zum Augen-Schnitt: genaue Augen gibt es erst seit der App-Erfassung.
+// Wird an zwei Stellen gebraucht (Rubrik-Seite + Steckbrief/Vollliste), daher
+// als eigene kleine Funktion. dates = aufsteigend sortierte Abende mit genauen Augen.
+function augenNote(dates) {
+  const ab = dates.length ? ` (ab ${recordDate(dates[0])})` : ''
+  return `Nur Spiele mit genau erfassten Augen aus der App${ab} – bei den aus Roberts Büchlein importierten Abenden kennen wir die Augen nur ungefähr, sie zählen hier nicht mit.`
+}
+
 // L8 Streuung/Konstanz: pro Person die Verteilungs-Kennzahlen für den Box-Plot
 // (min/q1/median/q3/max + σ + n). Die Sortierung (nach Median) und die
 // P6-Dämpfung übernimmt die BoxPlot-Komponente selbst.
@@ -905,6 +942,11 @@ const PROFILE_METRICS = [
     extract: d => extractValues(buildPlatzSerie(d, 'session'), 'erster') },
   { id: 'L7', label: 'Bestes Partie-Ergebnis', format: fmtInt,  higherIsBetter: true, tone: 'sign',
     extract: d => extractValues(buildBestWorst(d, 'session'), 'best') },
+  { id: 'L10', label: 'Augen-Schnitt',        format: fmtDec1,  higherIsBetter: true,
+    tone: 'pivot', pivot: 120,
+    // P2-Hinweis wie bei der Spielzeit: nur App-erfasste Spiele zählen.
+    note: d => augenNote(eyeAverageStats(d).dates),
+    extract: d => extractValues(buildAugenSchnitt(d), 'avgEyes') },
   // Ausdauer
   { id: 'A1', label: 'Partien',               format: fmtCount, higherIsBetter: true,
     extract: d => extractValues(buildMengen(d), 'partien') },
@@ -1029,6 +1071,7 @@ function buildMetricList(data, metricId) {
     columns: [{
       key: 'wert', label: 'Wert', format: m.format,
       tone: m.tone ?? 'plain',
+      pivot: m.pivot,   // nur für tone 'pivot' (z. B. 120 beim Augen-Schnitt)
       sortDir: m.higherIsBetter ? 'desc' : 'asc',
     }],
   }
@@ -1141,6 +1184,11 @@ function StatsPageInner() {
 
   // Deutlichkeit der Siege (L9) – Verteilung über die fünf Stufen, Spielebene.
   const clarity = useMemo(() => (filtered ? selectRows(buildClarity(filtered), personActive, personIds) : null), [filtered, personActive, personIds])
+
+  // Augen-Schnitt (L10) – Ø Augen der eigenen Partei, nur genaue Augen.
+  // augenDates speist den P2-Hinweis („ab TT.MM.JJ") über der Liste.
+  const augenSchnitt = useMemo(() => (filtered ? selectRows(buildAugenSchnitt(filtered), personActive, personIds) : null), [filtered, personActive, personIds])
+  const augenDates   = useMemo(() => (filtered ? eyeAverageStats(filtered).dates : []), [filtered])
 
   // Streuung/Konstanz (L8) – Box-Plot-Kennzahlen auf der gewählten Ebene.
   const spread = useMemo(() => (filtered ? selectRows(buildSpread(filtered, spreadLevel), personActive, personIds) : null), [filtered, spreadLevel, personActive, personIds])
@@ -1504,6 +1552,31 @@ function StatsPageInner() {
               </SectionTitle>
 
               <ClarityBars entries={clarity} onOpenPlayer={openProfile} />
+            </section>
+
+            {/* ── Augen-Schnitt / „Pure Points" (L10) ── */}
+            <section>
+              <SectionTitle
+                info={
+                  <InfoDefs items={[
+                    { n: 'Augen-Schnitt (auch „Pure Points"): Wie viele Augen holt die eigene Partei im Schnitt pro Spiel? Messlatte ist 120 – grün darüber, rot darunter. Ansagen, Verdopplung und Sonderpunkte spielen keine Rolle, es zählen nur die Augen.' },
+                    { t: 'Ø Augen', d: 'Durchschnitt der Augen der eigenen Partei je Spiel' },
+                    { t: 'Spiele',  d: 'Anzahl der Spiele, auf denen der Schnitt beruht' },
+                    { n: 'Gezählt werden Normalspiele inklusive Hochzeit und Armut, keine Soli. Aussetzen zählt nicht.' },
+                  ]} />
+                }
+              >
+                Augen-Schnitt
+              </SectionTitle>
+
+              <GapNote>{augenNote(augenDates)}</GapNote>
+
+              <StatsRankingList
+                entries={augenSchnitt}
+                columns={AUGEN_COLUMNS}
+                defaultSortKey="avgEyes"
+                onOpenPlayer={openProfile}
+              />
             </section>
 
             {/* ── Streuung / Konstanz (L8) ── */}

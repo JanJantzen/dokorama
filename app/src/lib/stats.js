@@ -995,6 +995,60 @@ export function clarityStats(data) {
   return acc
 }
 
+// ────────────────────────────────────────────────────────────────────────────
+// L10 Augen-Schnitt („Pure Points", Phase 10.4)
+// ────────────────────────────────────────────────────────────────────────────
+// Wie viele Augen holt die eigene Partei im Schnitt pro Spiel? Messlatte ist 120
+// (die Hälfte aller 240 Augen). Anders als der Punktestand ist das ein reines
+// Maß fürs Kartenspiel selbst – Ansagen, Verdopplungen und Sonderpunkte spielen
+// keine Rolle, daher der Spitzname „Pure Points".
+//
+// Welche Spiele zählen (Entscheidung Jan, STATISTIK_KONZEPT.md L10):
+//   • nur Normalspiele inkl. Hochzeit und Armut – alle Soli bleiben außen vor
+//     (auch Stilles Solo und Solo Hochzeit). Im Solo kämpft eine Person gegen drei,
+//     die Augen wären mit einem 2-gegen-2-Spiel nicht vergleichbar (→ dafür S5).
+//   • nur Spiele mit GENAUEN Augen (augen_re, also App-Erfassung). Die Augen-Spannen
+//     aus Roberts Büchlein (augen_re_min/max) sind 29 Augen breit – für einen
+//     Durchschnitt zu ungenau, daher nicht mitgezählt.
+//   • wer aussetzt, zählt in diesem Spiel nicht mit.
+//
+// Die Augen der eigenen Partei: Re hat augen_re, Kontra den Rest (240 − augen_re).
+//
+// Rückgabe:
+//   {
+//     perPlayer: Map(playerId → { sum, n }),  // Augen-Summe + Anzahl Spiele
+//     dates:     [ 'YYYY-MM-DD', … ],          // Abende mit genauen Augen (für den P2-Hinweis)
+//   }
+const EYE_AVERAGE_TYPES = new Set(['normal', 'hochzeit', 'armut'])
+
+export function eyeAverageStats(data) {
+  const perPlayer = new Map()
+  const sessionIds = new Set()
+
+  for (const g of data.games) {
+    if (!EYE_AVERAGE_TYPES.has(g.gameType)) continue // Soli raus
+    if (g.augenRe == null) continue                   // keine genauen Augen (Import) → raus
+    sessionIds.add(g.sessionId)
+
+    for (const res of g.results) {
+      // Augen der eigenen Partei; Ausgesetzt hat keine Partei → übersprungen.
+      let eyes
+      if (res.partei === 're') eyes = g.augenRe
+      else if (res.partei === 'kontra') eyes = 240 - g.augenRe
+      else continue
+
+      let a = perPlayer.get(res.playerId)
+      if (!a) { a = { sum: 0, n: 0 }; perPlayer.set(res.playerId, a) }
+      a.sum += eyes
+      a.n += 1
+    }
+  }
+
+  // Datumsliste der beteiligten Abende – daraus zeigt die Seite „ab TT.MM.JJ".
+  const dates = data.sessions.filter(s => sessionIds.has(s.id)).map(s => s.date).sort()
+  return { perPlayer, dates }
+}
+
 // Bereitet die Daten für die kumulierte Verlaufskurve auf: Gesamtscore ABSOLUT
 // über die Zeit, ein Punkt je Partie (chronologisch). Nur absolut – „Schnitt"
 // ist ein Durchschnitt und lässt sich nicht sinnvoll aufsummieren.

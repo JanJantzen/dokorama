@@ -13,9 +13,12 @@ import PlayerAvatar from '@/components/ui/PlayerAvatar'
 
 // Textfarbe einer Wertzahl nach Spalten-Tönung. Fehlende Werte (null) sind immer
 // gedämpft. 'sign' färbt nach Vorzeichen (grün ≥0 / rot <0), die anderen fest.
-function colorFor(v, tone = 'sign') {
+// 'pivot' färbt wie 'sign', nur an einer anderen Schwelle als 0 (z. B. 120 beim
+// Augen-Schnitt): grün ab der Schwelle, rot darunter.
+function colorFor(v, tone = 'sign', pivot = 0) {
   if (v === null) return 'text-muted-foreground'
   switch (tone) {
+    case 'pivot': return v >= pivot ? 'text-green-700' : 'text-destructive'
     case 'plain': return 'text-foreground'
     case 'good':  return 'text-green-700'
     case 'bad':   return 'text-destructive'
@@ -39,6 +42,8 @@ function colorFor(v, tone = 'sign') {
 //            tone:    Farbe der Zahl. 'sign' (Standard) = grün bei ≥0, rot bei <0
 //                     (passt für Punktesalden). Für Zähler/Quoten stattdessen:
 //                     'plain' (neutral), 'good' (grün), 'bad' (rot), 'muted' (grau).
+//                     'pivot' = wie 'sign', aber mit eigener Schwelle aus col.pivot
+//                     (z. B. pivot: 120 beim Augen-Schnitt).
 //   defaultSortKey: nach welcher Spalte anfangs sortiert wird (Standard: erste Spalte)
 //   topN: wie viele Zeilen im zusammengeklappten Zustand sichtbar sind (Standard 3).
 //         Bei mehr Einträgen erscheint „Alle anzeigen (N)" zum Aufklappen. Die
@@ -178,7 +183,7 @@ export default function StatsRankingList({ entries, columns, defaultSortKey, top
               // P6: dünne Stichprobe? Dann Wert grau + kursiv (überschreibt die
               // normale Tönung) – aber nur bei echtem Wert, nicht beim „–".
               const weak = !!e.weak?.[col.key] && v !== null
-              const color = weak ? 'text-muted-foreground italic' : colorFor(v, col.tone)
+              const color = weak ? 'text-muted-foreground italic' : colorFor(v, col.tone, col.pivot)
               // Optionale kleine Zusatzzeile(n) (z. B. Datum des Rekords oder eine
               // Quote unter einem Zähler). sublabel darf ein String ODER ein Array
               // von Strings sein (mehrere Zeilen, z. B. Rekord-Zeitraum + „aktuell").

@@ -138,7 +138,7 @@ Die Reihenfolge folgt den vier Tiers aus STATISTIK_KONZEPT.md (Schritt 4). Leitp
 
 **Phase 10.4 – Augen-Schnitt (L10, „Pure Points")** — *als Nächstes (28.12.2026)*
 > Kleine Ergänzung im Leistungs-Block. **→ Steckbrief:** in die C-Registry aufnehmen.
-- [ ] 10.4 Ø Augen je Spiel, Messlatte 120; nur Normalspiele inkl. Hochzeit und Armut, keine Soli; nur genaue Augen (`augen_re`).
+- [ ] 10.4 Ø Augen je Spiel, Messlatte 120; nur Normalspiele inkl. Hochzeit und Armut, keine Soli; nur genaue Augen (`augen_re`). — *gebaut & deployed 28.12.2026, Abnahme durch Jan offen.* `lib/stats.js` → `eyeAverageStats(data)` (Summe + Anzahl je Person, Re = `augen_re`, Kontra = 240 − `augen_re`, Ausgesetzt übersprungen; plus Datumsliste für den P2-Hinweis). `StatsPage.jsx` → `buildAugenSchnitt` mit Spalten „Ø Augen" (Default-Sortierung, P6-gedämpft bei < 8 Spielen) + „Spiele"; neue Sektion in „Leistung" direkt nach der Deutlichkeit der Siege, mit `GapNote` („nur App-erfasste Spiele ab …"); in der ⓘ-Erklärung steht „auch Pure Points", damit Robert seinen Begriff wiederfindet. Registry-Eintrag `L10` → Steckbrief + Vollliste `/kennzahl/L10` automatisch, mit derselben Fußnote. `StatsRankingList`: neuer Farbton `'pivot'` (wie `'sign'`, aber mit eigener Schwelle `col.pivot`) → grün ab 120, rot darunter.
 
 **Phase 11 – Risiko-Block (R1–R7)**
 > Gleiches Bau-Pattern wie Leistung/Ausdauer. **→ Steckbrief:** neue Kennzahlen in die Steckbrief-C-Registry (Phase 10.2) aufnehmen; speist zusätzlich Abschnitt D (Reizhöhe/„Spielstil", aus R1).
